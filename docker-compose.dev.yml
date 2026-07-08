@@ -1,0 +1,53 @@
+# Dev overlay: mount source code + auto-reload (no image rebuild for code edits)
+# Usage: docker compose -f docker-compose.yml -f docker-compose.dev.yml up
+services:
+  rag-agent-service:
+    volumes:
+      - ./rag-agent/app:/app/app
+    environment:
+      DEV_RELOAD: "true"
+    command:
+      [
+        "uvicorn",
+        "app.main:app",
+        "--host",
+        "0.0.0.0",
+        "--port",
+        "8000",
+        "--reload",
+      ]
+
+  graph-rag-service:
+    volumes:
+      - ./graph-rag-service/app:/app/app
+    environment:
+      DEV_RELOAD: "true"
+    command:
+      [
+        "uvicorn",
+        "app.main:app",
+        "--host",
+        "0.0.0.0",
+        "--port",
+        "8080",
+        "--reload",
+      ]
+
+  legal-ui:
+    volumes:
+      - ./legal-ui/app:/app/app
+      - ./legal-ui/templates:/app/templates
+      - ./legal-ui/static:/app/static
+      - ./legal-ui/mock:/app/mock
+    environment:
+      DEV_RELOAD: "true"
+    command:
+      [
+        "uvicorn",
+        "app.main:app",
+        "--host",
+        "0.0.0.0",
+        "--port",
+        "8500",
+        "--reload",
+      ]

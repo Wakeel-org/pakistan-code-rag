@@ -1,0 +1,56 @@
+{% if subgraph %}
+{% if amendment_data_incomplete %}
+<div class="alert-banner">Amendment graph data may be incomplete. Run ingestion link-amendments pass for full amended_by/amends edges.</div>
+{% endif %}
+<p style="padding:0 0.75rem;color:var(--text-muted);font-size:0.8rem;">{{ subgraph.node_count }} nodes</p>
+<div class="graph-svg-wrap">
+  <svg width="100%" height="280" viewBox="0 0 600 280" xmlns="http://www.w3.org/2000/svg">
+    {% set ns = namespace(pos={}) %}
+    {% for node in subgraph.nodes %}
+    {% set x = 80 + (loop.index0 % 4) * 130 %}
+    {% set y = 60 + (loop.index0 // 4) * 90 %}
+    {% set _ = ns.pos.update({node.entity_id: {'x': x, 'y': y}}) %}
+    <circle class="graph-node" cx="{{ x }}" cy="{{ y }}" r="28"/>
+    <text class="graph-label" x="{{ x }}" y="{{ y + 45 }}" text-anchor="middle">{{ (node.title or node.entity_id)[:18] }}</text>
+    {% endfor %}
+    {% for edge in subgraph.edges[:24] %}
+    {% set from = ns.pos.get(edge.from) %}
+    {% set to = ns.pos.get(edge.to) %}
+    {% if from and to %}
+    <line class="graph-edge" x1="{{ from.x }}" y1="{{ from.y }}" x2="{{ to.x }}" y2="{{ to.y }}" marker-end="url(#arrow)"/>
+    {% endif %}
+    {% endfor %}
+    <defs>
+      <marker id="arrow" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto">
+        <path d="M0,0 L6,3 L0,6 Z" fill="#8a9684"/>
+      </marker>
+    </defs>
+  </svg>
+</div>
+<table class="data-table">
+  <thead><tr><th>Entity</th><th>Type</th><th>Year</th><th>Links</th></tr></thead>
+  <tbody>
+    {% for node in subgraph.nodes %}
+    <tr>
+      <td><a href="/source/{{ node.entity_id }}" hx-get="/source/{{ node.entity_id }}" hx-target="#source-panel" hx-swap="innerHTML">{{ node.title or node.entity_id }}</a></td>
+      <td>{{ node.doc_type }}</td>
+      <td>{{ node.year or '—' }}</td>
+      <td>
+        <a href="/graph?seed={{ node.entity_id }}" class="btn btn-sm">Expand</a>
+        <a href="/compare?left={{ seed }}&right={{ node.entity_id }}" class="btn btn-sm">Compare</a>
+      </td>
+    </tr>
+    {% endfor %}
+  </tbody>
+</table>
+{% if subgraph.edges %}
+<h3 class="panel-title">Edges</h3>
+<ul style="font-size:0.8rem;padding:0.5rem 1rem;">
+  {% for edge in subgraph.edges %}
+  <li>{{ edge.from }} —{{ edge.edge }}→ {{ edge.to }}</li>
+  {% endfor %}
+</ul>
+{% endif %}
+{% else %}
+<div class="empty-state">Enter a seed entity ID to explore citation and amendment relationships.</div>
+{% endif %}

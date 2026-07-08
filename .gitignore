@@ -1,0 +1,46 @@
+# Environment & secrets
+.env
+.env.local
+*.pem
+*.key
+
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.venv/
+venv/
+*.egg-info/
+dist/
+build/
+
+# Node (legal-ui if added later)
+node_modules/
+
+# Local workspace / user data
+workspace/
+
+# Corpus — PDFs are too large for Git; see PakLAW/README.md
+PakLAW/**/*.pdf
+PakLAW/_download_failures.log
+PakLAW/_pdffiles_index.html
+
+# Docker exports & backups (multi-GB tar archives)
+EXPORT/
+*.tar
+*.tar.gz
+
+# Vector DB persistence
+qdrant_storage/
+
+# OS / editor
+.DS_Store
+Thumbs.db
+*.swp
+*.swo
+.idea/
+.vscode/
+*.log

@@ -1,0 +1,61 @@
+{
+  "answer": "After 2015, several ordinances and gazette notifications amended provisions of the Pakistan Penal Code, 1860 [1]. The amendments primarily address sentencing, definitions of hurt, and cyber-related offences introduced via supplementary legislation [2][3].\n\nKey instruments include extraordinary gazette notifications published in 2019 [2] and amending ordinances that reference PPC sections [3]. Practitioners should verify the current text of each section against the latest consolidating gazette [4].",
+  "citations": [
+    {
+      "entity_id": "12644c80d5d14b0a",
+      "source_file": "Pakistan%20Penal%20Code%201860.pdf",
+      "title": "Pakistan Penal Code 1860",
+      "chunk_id": "12644c80d5d14b0a:42",
+      "excerpt": "Section 302. Whoever commits qatl-i-amd shall be punished with death as qisas...",
+      "doc_type": "act",
+      "year": 1860
+    },
+    {
+      "entity_id": "a91f2b3c4d5e6f70",
+      "source_file": "1142(19)Ex%20Gaz-I.pdf",
+      "title": "1142(19)Ex Gaz-I",
+      "chunk_id": "a91f2b3c4d5e6f70:3",
+      "excerpt": "S.R.O. 1234(I)/2019. In exercise of the powers conferred by section 24 of the Act...",
+      "doc_type": "gazette",
+      "year": 2019
+    },
+    {
+      "entity_id": "b82e1a0f9c8d7e61",
+      "source_file": "Criminal%20Law%20Amendment%20Ordinance%202017.pdf",
+      "title": "Criminal Law Amendment Ordinance 2017",
+      "chunk_id": "b82e1a0f9c8d7e61:8",
+      "excerpt": "Section 5. Amendment of Pakistan Penal Code, 1860 (XLV of 1860). In the said Code...",
+      "doc_type": "ordinance",
+      "year": 2017
+    },
+    {
+      "entity_id": "c73d2e1b0a9f8c52",
+      "source_file": "Protection%20of%20Women%20Act%202016.pdf",
+      "title": "Protection of Women Act 2016",
+      "chunk_id": "c73d2e1b0a9f8c52:12",
+      "excerpt": "Section 12. The Pakistan Penal Code (Act XLV of 1860) is hereby amended to the extent...",
+      "doc_type": "act",
+      "year": 2016
+    }
+  ],
+  "plan": [
+    "decompose: initial question",
+    "retrieve_filtered: 24 chunks",
+    "graph_expand: 12 nodes",
+    "rerank: top 10",
+    "check_sufficiency: true",
+    "generate_answer: done"
+  ],
+  "evidence_count": 10,
+  "iterations": 1,
+  "subgraph": {
+    "node_count": 12,
+    "nodes": [
+      {"entity_id": "12644c80d5d14b0a", "title": "Pakistan Penal Code 1860", "doc_type": "act", "year": 1860},
+      {"entity_id": "b82e1a0f9c8d7e61", "title": "Criminal Law Amendment Ordinance 2017", "doc_type": "ordinance", "year": 2017}
+    ],
+    "edges": [
+      {"from": "b82e1a0f9c8d7e61", "to": "12644c80d5d14b0a", "edge": "amends", "depth": 1}
+    ]
+  }
+}

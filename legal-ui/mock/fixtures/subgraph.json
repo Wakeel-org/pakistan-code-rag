@@ -1,0 +1,56 @@
+{
+  "seed_entity_ids": ["12644c80d5d14b0a"],
+  "nodes": [
+    {
+      "entity_id": "12644c80d5d14b0a",
+      "title": "Pakistan Penal Code 1860",
+      "doc_type": "act",
+      "year": 1860,
+      "source_file": "Pakistan%20Penal%20Code%201860.pdf",
+      "cites": [],
+      "cited_by": ["b82e1a0f9c8d7e61"],
+      "amended_by": ["b82e1a0f9c8d7e61", "a91f2b3c4d5e6f70"],
+      "amends": []
+    },
+    {
+      "entity_id": "b82e1a0f9c8d7e61",
+      "title": "Criminal Law Amendment Ordinance 2017",
+      "doc_type": "ordinance",
+      "year": 2017,
+      "source_file": "Criminal%20Law%20Amendment%20Ordinance%202017.pdf",
+      "cites": ["12644c80d5d14b0a"],
+      "cited_by": [],
+      "amended_by": [],
+      "amends": ["12644c80d5d14b0a"]
+    },
+    {
+      "entity_id": "a91f2b3c4d5e6f70",
+      "title": "1142(19)Ex Gaz-I",
+      "doc_type": "gazette",
+      "year": 2019,
+      "source_file": "1142(19)Ex%20Gaz-I.pdf",
+      "cites": [],
+      "cited_by": [],
+      "amended_by": [],
+      "amends": ["12644c80d5d14b0a"]
+    },
+    {
+      "entity_id": "c73d2e1b0a9f8c52",
+      "title": "Protection of Women Act 2016",
+      "doc_type": "act",
+      "year": 2016,
+      "source_file": "Protection%20of%20Women%20Act%202016.pdf",
+      "cites": ["12644c80d5d14b0a"],
+      "cited_by": [],
+      "amended_by": [],
+      "amends": ["12644c80d5d14b0a"]
+    }
+  ],
+  "edges": [
+    {"from": "b82e1a0f9c8d7e61", "to": "12644c80d5d14b0a", "edge": "amends", "depth": 1},
+    {"from": "a91f2b3c4d5e6f70", "to": "12644c80d5d14b0a", "edge": "amends", "depth": 1},
+    {"from": "c73d2e1b0a9f8c52", "to": "12644c80d5d14b0a", "edge": "amends", "depth": 1},
+    {"from": "12644c80d5d14b0a", "to": "b82e1a0f9c8d7e61", "edge": "amended_by", "depth": 1}
+  ],
+  "node_count": 4
+}

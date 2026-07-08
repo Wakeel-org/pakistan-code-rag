@@ -1,0 +1,32 @@
+<h2 class="panel-title">{{ current.title }}</h2>
+<p style="padding:0 0.75rem;color:var(--text-muted);font-size:0.85rem;">{{ current.description or 'No description.' }}</p>
+<div style="padding:0.75rem;">
+  <a href="/?matter_id={{ current.id }}" class="btn btn-primary">Research in this matter</a>
+  <a href="/export/preview?matter_id={{ current.id }}" class="btn">Export memo</a>
+</div>
+
+<h3 class="panel-title">Saved queries ({{ current.queries|length }})</h3>
+{% for q in current.queries %}
+<div class="pin-card" style="margin:0.5rem 0.75rem;">
+  <div style="font-size:0.7rem;color:var(--text-muted);">{{ q.timestamp }}</div>
+  <strong>{{ q.question }}</strong>
+  <p style="font-family:var(--font-legal);font-size:0.9rem;margin:0.5rem 0;">{{ (q.answer or '')[:400] }}{% if (q.answer or '')|length > 400 %}...{% endif %}</p>
+</div>
+{% else %}
+<div class="empty-state" style="padding:1rem;">No saved queries in this matter.</div>
+{% endfor %}
+
+<h3 class="panel-title">Pinboard ({{ current.pins|length }})</h3>
+<div class="pinboard-grid">
+  {% for pin in current.pins %}
+  <div class="pin-card">
+    <div style="color:var(--accent);">{{ pin.formatted_citation }}</div>
+    <p style="font-family:var(--font-legal);font-size:0.85rem;">{{ pin.excerpt }}</p>
+    <form method="post" action="/matters/{{ current.id }}/pins/{{ pin.id }}/delete" style="margin-top:0.35rem;">
+      <button type="submit" class="btn btn-sm">Remove</button>
+    </form>
+  </div>
+  {% else %}
+  <div class="empty-state">Pin citations from the research workspace.</div>
+  {% endfor %}
+</div>

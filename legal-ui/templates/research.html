@@ -1,0 +1,71 @@
+{% extends "base.html" %}
+{% block title %}Research — Pakistan Code{% endblock %}
+{% block content %}
+{% if seed_hint %}
+<div class="alert-banner" style="margin:0.75rem 1rem 0;">
+  Opened from corpus: <strong>{{ seed_hint }}</strong>
+</div>
+{% endif %}
+<div id="pin-toast" class="pin-toast pin-toast-hidden" aria-live="polite"></div>
+<div class="split-workspace">
+  <section class="research-panel panel">
+    <h2 class="panel-title">Research Query</h2>
+    <form id="query-form"
+          hx-post="/research/query"
+          hx-target="#answer-panel"
+          hx-swap="innerHTML"
+          hx-indicator="#query-loading"
+          hx-disabled-elt="find button[type=submit], find select[name=mode], #stream-btn">
+      <div class="filter-row">
+        <div class="field">
+          <label>Mode</label>
+          <select name="mode" id="query-mode">
+            <option value="ask">Ask (synthesize)</option>
+            <option value="search">Search (chunks only)</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>Doc type</label>
+          <select name="doc_type">
+            <option value="">All</option>
+            <option value="act" {% if filters.doc_type == 'act' %}selected{% endif %}>Act</option>
+            <option value="ordinance" {% if filters.doc_type == 'ordinance' %}selected{% endif %}>Ordinance</option>
+            <option value="regulation" {% if filters.doc_type == 'regulation' %}selected{% endif %}>Regulation</option>
+            <option value="gazette" {% if filters.doc_type == 'gazette' %}selected{% endif %}>Gazette</option>
+            <option value="rule" {% if filters.doc_type == 'rule' %}selected{% endif %}>Rule</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>Year from</label>
+          <input type="number" name="year_gte" value="{{ filters.year_gte or '' }}" placeholder="e.g. 2015">
+        </div>
+        <div class="field">
+          <label>Year to</label>
+          <input type="number" name="year_lte" value="{{ filters.year_lte or '' }}" placeholder="e.g. 2024">
+        </div>
+        {% if current_matter %}
+        <input type="hidden" name="matter_id" value="{{ current_matter.id }}">
+        {% endif %}
+      </div>
+      <div style="padding: 0 0.75rem 0.75rem;">
+        <label>Question (English or Urdu)</label>
+        <textarea name="question" required minlength="3" placeholder="What ordinances amended the Pakistan Penal Code after 2015?">{{ question or '' }}</textarea>
+        <div style="margin-top: 0.5rem; display: flex; gap: 0.5rem; flex-wrap: wrap;">
+          <button type="submit" class="btn btn-primary" id="ask-btn">Ask</button>
+          <button type="button" class="btn" id="stream-btn" title="Stream answer tokens (Ask mode only)">Stream</button>
+          <span id="query-loading" class="htmx-indicator loading-bar" style="flex:1;align-self:center;min-width:120px;"></span>
+        </div>
+      </div>
+    </form>
+    <div id="answer-panel" aria-live="polite">
+      {% include "partials/answer_panel.html" %}
+    </div>
+  </section>
+  <section class="source-panel panel" id="source-panel" aria-live="polite">
+    {% include "partials/source_panel.html" %}
+  </section>
+</div>
+{% endblock %}
+{% block scripts %}
+<script src="/static/js/app.js"></script>
+{% endblock %}

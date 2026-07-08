@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{% block title %}Pakistan Code Research{% endblock %}</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;600;700&family=Source+Serif+4:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/static/css/military.css">
+  <script src="/static/vendor/htmx.min.js"></script>
+  {% block head %}{% endblock %}
+</head>
+<body>
+  <header class="site-header">
+    <div class="logo">PK <span>CODE</span> RESEARCH</div>
+    <nav class="nav-links">
+      <a href="/" class="{% if active == 'research' %}active{% endif %}">Research</a>
+      <a href="/browse" class="{% if active == 'browse' %}active{% endif %}">Browse</a>
+      <a href="/graph" class="{% if active == 'graph' %}active{% endif %}">Graph</a>
+      <a href="/matters" class="{% if active == 'matters' %}active{% endif %}">Matters</a>
+      <a href="/pinboard" class="{% if active == 'pinboard' %}active{% endif %}">Pinboard</a>
+      <a href="/compare" class="{% if active == 'compare' %}active{% endif %}">Amendments</a>
+    </nav>
+    <div class="nav-actions">
+      {% if prototype_mode %}
+      <span class="badge badge-warn">DEMO UI</span>
+      {% else %}
+      <span class="badge badge-ok">PRODUCTION</span>
+      {% endif %}
+      {% if live_queries %}
+      <span class="badge badge-ok">LIVE RAG</span>
+      {% endif %}
+      <a href="/export/preview" class="btn btn-sm">Export</a>
+    </div>
+  </header>
+
+  <main>
+    {% block content %}{% endblock %}
+  </main>
+
+  <footer class="site-footer">
+    Not legal advice. Verify against official gazette and court records.
+    &mdash; Maj Ahmed Arsalan Rukhsar
+  </footer>
+  {% block scripts %}{% endblock %}
+</body>
+</html>

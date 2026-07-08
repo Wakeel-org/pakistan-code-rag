@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+{% block title %}Amendment Compare — Pakistan Code{% endblock %}
+{% block content %}
+<div class="panel" style="margin:1rem;">
+  <h2 class="panel-title">Amendment Compare</h2>
+  <form class="filter-row" method="get" action="/compare">
+    <div class="field">
+      <label>Base document (entity ID)</label>
+      <input type="text" name="left" value="{{ left or '' }}" required>
+    </div>
+    <div class="field">
+      <label>Compare to (entity ID)</label>
+      <input type="text" name="right" value="{{ right or '' }}" required>
+    </div>
+    <div class="field" style="align-self:flex-end;">
+      <button type="submit" class="btn btn-primary">Compare</button>
+    </div>
+  </form>
+  {% if amendment_data_incomplete %}
+  <div class="alert-banner">Amendment relationships may be incomplete until link-amendments ingest pass completes.</div>
+  {% endif %}
+</div>
+{% if left_doc and right_doc %}
+<div class="compare-columns">
+  <div class="compare-col panel">
+    <h3 class="panel-title">{{ left_doc.title }} ({{ left_doc.year or '?' }})</h3>
+    <span class="badge">{{ left_doc.doc_type }}</span>
+    {% for chunk in left_doc.chunks %}
+    <p style="border-bottom:1px solid var(--border);padding:0.5rem 0;">{{ chunk.text[:800] }}</p>
+    {% endfor %}
+  </div>
+  <div class="compare-col panel">
+    <h3 class="panel-title">{{ right_doc.title }} ({{ right_doc.year or '?' }})</h3>
+    <span class="badge">{{ right_doc.doc_type }}</span>
+    {% for chunk in right_doc.chunks %}
+    <p style="border-bottom:1px solid var(--border);padding:0.5rem 0;">{{ chunk.text[:800] }}</p>
+    {% endfor %}
+  </div>
+</div>
+{% if timeline %}
+<h3 class="panel-title" style="margin:1rem;">Amendment timeline</h3>
+<ul style="padding:1rem;">
+  {% for item in timeline %}
+  <li>{{ item.year }} — {{ item.title }} ({{ item.edge }})</li>
+  {% endfor %}
+</ul>
+{% endif %}
+{% else %}
+<div class="empty-state">Select two documents to compare statutory text side by side.</div>
+{% endif %}
+{% endblock %}

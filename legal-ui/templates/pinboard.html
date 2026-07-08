@@ -1,0 +1,60 @@
+{% extends "base.html" %}
+
+{% block title %}Pinboard — Pakistan Code{% endblock %}
+
+{% block content %}
+
+<div class="panel" style="margin:1rem;">
+
+  <h2 class="panel-title">Global Pinboard</h2>
+
+  <form class="filter-row" method="get">
+
+    <div class="field">
+
+      <label>Matter</label>
+
+      <select name="matter_id" onchange="this.form.submit()">
+
+        <option value="">All matters</option>
+
+        {% for m in matters %}
+
+        <option value="{{ m.id }}" {% if matter_id == m.id %}selected{% endif %}>{{ m.title }}</option>
+
+        {% endfor %}
+
+      </select>
+
+    </div>
+
+  </form>
+
+  <div class="pinboard-grid">
+
+    {% for pin in pins %}
+
+    <div class="pin-card">
+
+      <span class="badge">{{ pin.matter_title }}</span>
+
+      <div style="color:var(--accent);margin-top:0.35rem;">{{ pin.formatted_citation }}</div>
+
+      <p style="font-family:var(--font-legal);">{{ pin.excerpt }}</p>
+
+      <a href="/?seed={{ pin.entity_id }}&amp;chunk_id={{ pin.chunk_id or '' }}" class="btn btn-sm">View in Research</a>
+
+    </div>
+
+    {% else %}
+
+    <div class="empty-state">No pinned citations. Use Pin on the research source panel.</div>
+
+    {% endfor %}
+
+  </div>
+
+</div>
+
+{% endblock %}
+

@@ -1,0 +1,5 @@
+*.pdf
+_pdffiles_index.html
+_download_failures.log
+qdrant_storage/
+.git/

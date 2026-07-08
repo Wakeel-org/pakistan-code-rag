@@ -1,0 +1,47 @@
+{% if result %}
+{% if mode == 'search' %}
+<h2 class="panel-title">Search results <span class="badge">{{ result.evidence_count }} chunks</span></h2>
+<ul class="citation-list">
+  {% for c in result.citations %}
+  <li hx-get="/source/{{ c.entity_id }}?chunk_id={{ c.chunk_id or '' }}"
+      hx-target="#source-panel"
+      hx-swap="innerHTML"
+      title="{{ c.formatted_citation }}">
+    <strong>[{{ loop.index }}]</strong> {{ c.formatted_citation }}
+    <div class="answer-excerpt-meta">{{ (c.excerpt or '')[:220] }}</div>
+  </li>
+  {% endfor %}
+</ul>
+{% else %}
+<h2 class="panel-title">Answer <span class="badge">{{ result.evidence_count }} sources</span></h2>
+{% if result.insufficient %}
+<div class="alert-banner">Evidence may be insufficient: {{ result.insufficient_reason or 'Try refining filters or a narrower question.' }}</div>
+{% endif %}
+<div class="answer-body" id="answer-text">{{ result.answer | format_answer(result.citations) | safe }}</div>
+<h2 class="panel-title">Citations</h2>
+<ul class="citation-list">
+  {% for c in result.citations %}
+  <li hx-get="/source/{{ c.entity_id }}?chunk_id={{ c.chunk_id or '' }}"
+      hx-target="#source-panel"
+      hx-swap="innerHTML"
+      title="{{ c.formatted_citation }}">
+    <strong>[{{ loop.index }}]</strong> {{ c.formatted_citation }}
+    {% if not c.section_verified %}<span class="badge badge-warn">section unverified</span>{% endif %}
+    <div class="answer-excerpt-meta">{{ c.source_file }}</div>
+  </li>
+  {% endfor %}
+</ul>
+<details class="plan-steps">
+  <summary>Agent steps ({{ result.iterations }} iteration{{ 's' if result.iterations != 1 else '' }})</summary>
+  <ol>
+    {% for step in result.plan %}
+    <li>{{ step }}</li>
+    {% endfor %}
+  </ol>
+</details>
+{% endif %}
+{% else %}
+<div class="empty-state">
+  <p>Enter a legal research question. Citations will appear here with Pakistan statute formatting.</p>
+</div>
+{% endif %}

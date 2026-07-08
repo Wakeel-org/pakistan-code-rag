@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+{% block title %}Graph Explorer — Pakistan Code{% endblock %}
+{% block content %}
+<div class="panel" style="margin:1rem;">
+  <h2 class="panel-title">Citation &amp; Amendment Graph</h2>
+  <form class="filter-row" method="get" action="/graph" id="graph-form">
+    <div class="field" style="flex:2;">
+      <label>Seed entity ID</label>
+      <input type="text" name="seed" value="{{ seed or '' }}" placeholder="12644c80d5d14b0a" required>
+    </div>
+    <div class="field">
+      <label>Depth</label>
+      <input type="number" name="depth" value="{{ depth or 2 }}" min="1" max="5">
+    </div>
+    <div class="field">
+      <label>Edges</label>
+      <div style="display:flex;flex-wrap:wrap;gap:0.35rem;padding-top:0.35rem;">
+        {% for e in ['cites','cited_by','amended_by','amends'] %}
+        <label style="display:inline-flex;align-items:center;gap:0.25rem;text-transform:none;">
+          <input type="checkbox" name="edges" value="{{ e }}" {% if e in selected_edges %}checked{% endif %}> {{ e }}
+        </label>
+        {% endfor %}
+      </div>
+    </div>
+    <div class="field" style="align-self:flex-end;">
+      <button type="submit" class="btn btn-primary">Traverse</button>
+    </div>
+  </form>
+
+  <div id="graph-result">
+    {% include "partials/graph_view.html" %}
+  </div>
+</div>
+{% endblock %}

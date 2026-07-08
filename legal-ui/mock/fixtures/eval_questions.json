@@ -1,0 +1,12 @@
+[
+  {
+    "question": "What ordinances amended the Pakistan Penal Code after 2015?",
+    "filters": { "year_gte": 2015, "jurisdiction": "PK" },
+    "min_citations": 2
+  },
+  {
+    "question": "What does the Pakistan Penal Code say about qatl-i-amd?",
+    "filters": { "jurisdiction": "PK", "doc_type": "act" },
+    "min_citations": 1
+  }
+]

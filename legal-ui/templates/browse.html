@@ -1,0 +1,61 @@
+{% extends "base.html" %}
+{% block title %}Browse Corpus — Pakistan Code{% endblock %}
+{% block content %}
+<div class="panel" style="margin:1rem;">
+  <h2 class="panel-title">Browse Pakistan Code ({{ total }} documents)</h2>
+  <form class="filter-row" method="get" action="/browse">
+    <div class="field">
+      <label>Search title</label>
+      <input type="search" name="q" value="{{ q or '' }}" placeholder="Penal Code, Gazette...">
+    </div>
+    <div class="field">
+      <label>Doc type</label>
+      <select name="doc_type">
+        <option value="">All</option>
+        {% for dt in ['act','ordinance','regulation','gazette','rule','unknown'] %}
+        <option value="{{ dt }}" {% if doc_type == dt %}selected{% endif %}>{{ dt }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="field">
+      <label>Year from</label>
+      <input type="number" name="year_gte" value="{{ year_gte or '' }}">
+    </div>
+    <div class="field">
+      <label>Year to</label>
+      <input type="number" name="year_lte" value="{{ year_lte or '' }}">
+    </div>
+    <div class="field" style="align-self:flex-end;">
+      <button type="submit" class="btn btn-primary">Filter</button>
+    </div>
+  </form>
+  <table class="data-table">
+    <thead>
+      <tr>
+        <th>Title</th>
+        <th>Type</th>
+        <th>Year</th>
+        <th>Source</th>
+        <th></th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for doc in documents %}
+      <tr>
+        <td>{{ doc.title }}</td>
+        <td><span class="badge">{{ doc.doc_type }}</span></td>
+        <td>{{ doc.year or '—' }}</td>
+        <td style="font-size:0.75rem;color:var(--text-muted);">{{ doc.source_file }}</td>
+        <td>
+          <a href="/?seed={{ doc.entity_id }}" class="btn btn-sm">Research</a>
+          <a href="/graph?seed={{ doc.entity_id }}" class="btn btn-sm">Graph</a>
+          <a href="/documents/{{ doc.entity_id }}/pdf" target="_blank" class="btn btn-sm">PDF</a>
+        </td>
+      </tr>
+      {% else %}
+      <tr><td colspan="5" class="empty-state">No documents match filters.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

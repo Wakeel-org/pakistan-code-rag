@@ -1,0 +1,52 @@
+<h2 class="panel-title">Source Verification</h2>
+{% if source %}
+<div class="source-tabs" role="tablist">
+  <button type="button" class="active" data-tab="excerpt" role="tab" aria-selected="true">Excerpt</button>
+  <button type="button" data-tab="pdf" role="tab">PDF</button>
+  <button type="button" data-tab="graph" role="tab">Graph</button>
+  <a href="/documents/{{ source.entity_id }}/pdf{% if source.chunk_id %}?chunk_id={{ source.chunk_id }}{% endif %}" target="_blank" class="btn btn-sm" style="margin-left:auto;">Open PDF</a>
+</div>
+<div class="source-content">
+  <div class="source-tab-panel active" data-panel="excerpt">
+    <div style="padding:0.75rem;">
+      <div style="font-size:0.85rem;color:var(--accent);">{{ source.formatted_citation }}</div>
+      <div style="font-size:0.7rem;color:var(--text-muted);">{{ source.source_file }} &middot; {{ source.entity_id }}</div>
+      <div style="margin-top:0.5rem;display:flex;gap:0.35rem;flex-wrap:wrap;">
+        <button type="button" class="btn btn-sm" data-copy-citation="{{ source.formatted_citation }}">Copy citation</button>
+        <form hx-post="/matters/{{ matter_id or 'default' }}/pins" hx-swap="none" style="display:inline;">
+          <input type="hidden" name="entity_id" value="{{ source.entity_id }}">
+          <input type="hidden" name="chunk_id" value="{{ source.chunk_id or '' }}">
+          <input type="hidden" name="formatted_citation" value="{{ source.formatted_citation }}">
+          <input type="hidden" name="excerpt" value="{{ source.excerpt or '' }}">
+          <button type="submit" class="btn btn-sm">Pin</button>
+        </form>
+        <a href="/graph?seed={{ source.entity_id }}" class="btn btn-sm">Graph</a>
+        {% if compare_right %}
+        <a href="/compare?left={{ source.entity_id }}&amp;right={{ compare_right }}" class="btn btn-sm">Compare</a>
+        {% else %}
+        <a href="/compare?left={{ source.entity_id }}" class="btn btn-sm">Compare</a>
+        {% endif %}
+      </div>
+    </div>
+    <div class="excerpt-block" id="source-excerpt">{{ source.excerpt or source.text or 'No excerpt available.' }}</div>
+  </div>
+  <div class="source-tab-panel" data-panel="pdf" hidden>
+    {% if source.pdf_url %}
+    <iframe class="pdf-frame" id="source-pdf-frame" src="{{ source.pdf_url }}#page=1" title="Source PDF"></iframe>
+    {% else %}
+    <div class="empty-state">PDF not available.</div>
+    {% endif %}
+  </div>
+  <div class="source-tab-panel" data-panel="graph" hidden>
+    <div id="graph-mini"
+         data-graph-url="/graph/partial/{{ source.entity_id }}?depth=1"
+         hx-swap="innerHTML">
+      <div class="empty-state" style="padding:1rem;">Open Graph tab to load relationships.</div>
+    </div>
+  </div>
+</div>
+{% else %}
+<div class="empty-state">
+  <p>Click a citation to verify source text, PDF, and amendment graph.</p>
+</div>
+{% endif %}

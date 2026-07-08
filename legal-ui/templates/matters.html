@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% block title %}Matters — Pakistan Code{% endblock %}
+{% block content %}
+<div style="display:grid;grid-template-columns:280px 1fr;gap:1rem;margin:1rem;min-height:70vh;">
+  <aside class="panel">
+    <h2 class="panel-title">Matters</h2>
+    <form style="padding:0.75rem;" method="post" action="/matters">
+      <label>New matter title</label>
+      <input type="text" name="title" required placeholder="PPC Amendments 2026">
+      <button type="submit" class="btn btn-primary" style="margin-top:0.5rem;width:100%;">Create</button>
+    </form>
+    <ul class="citation-list">
+      {% for m in matters %}
+      <li>
+        <a href="/matters/{{ m.id }}" class="{% if current and current.id == m.id %}active{% endif %}">
+          {{ m.title }}
+        </a>
+        <div style="font-size:0.7rem;color:var(--text-muted);">{{ m.query_count }} queries &middot; {{ m.pin_count }} pins</div>
+      </li>
+      {% else %}
+      <li class="empty-state">No matters yet.</li>
+      {% endfor %}
+    </ul>
+  </aside>
+  <section class="panel">
+    {% if current %}
+    {% include "partials/matter_detail.html" %}
+    {% else %}
+    <div class="empty-state"><p>Select or create a matter to save research and pinboard items.</p></div>
+    {% endif %}
+  </section>
+</div>
+{% endblock %}

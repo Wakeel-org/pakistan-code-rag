@@ -15,11 +15,14 @@ cd pakistan-code-rag
 copy .env.example .env
 # Edit .env for your Ollama host and models
 
-# 2. Place PDF corpus (see PakLAW/README.md)
-# Download Pakistan Code PDFs into PakLAW/
+# 2. Corpus — configure GDRIVE_* in .env, then sync sample (see PakLAW/README.md)
+pip install gdown
+python scripts/sync_gdrive.py --sample
 
-# 3. Bootstrap the stack
-.\scripts\bootstrap.ps1
+# 3. Start stack and ingest sample
+docker compose up -d
+docker compose --profile ingest run --rm \
+  -v "$(pwd)/PakLAW/gdrive-sample:/corpus/PakLAW:ro" ingestion
 ```
 
 Open the Legal Research UI at http://localhost:8500 · API docs at http://localhost:8000/docs
@@ -54,8 +57,8 @@ User / Client
 | `rag-agent/` | LangGraph query planner and answer synthesis |
 | `graph-rag-service/` | Citation graph (cites, cited_by, amended_by) |
 | `legal-ui/` | FastAPI + HTMX research UI |
-| `ingestion/` | PDF chunking and Qdrant indexing |
-| `PakLAW/` | Pakistan Code PDF corpus (not in repo — see README there) |
+| `ingestion/` | Multi-format chunking and Qdrant indexing |
+| `PakLAW/` | Legal corpus — Google Drive sync or PDFs (see README there) |
 | `scripts/` | Bootstrap, UAT, eval, and dev helpers |
 | `law_db/` | SQL schema for structured law store (stage 2) |
 
@@ -68,9 +71,9 @@ User / Client
 
 ## Prerequisites
 
-- Docker Desktop (Windows) or Docker Engine
-- [Ollama](https://ollama.com/) on the host with chat + embedding models (see `.env.example`)
-- Pakistan Code PDFs in `PakLAW/` (see `PakLAW/README.md`)
+- Docker Desktop (Windows/macOS) or Docker Engine
+- **LM Studio** or [Ollama](https://ollama.com/) for chat + embeddings (see `.env.example`)
+- Corpus in `PakLAW/` — [Google Drive sample](PakLAW/README.md) or Pakistan Code PDFs
 
 ## License
 

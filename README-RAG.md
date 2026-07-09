@@ -171,19 +171,35 @@ This builds images, starts services, initializes Qdrant, ingests a sample batch,
 
 | Variable | Default | Used by | Description |
 |----------|---------|---------|-------------|
+| `LLM_BACKEND` | `ollama` | rag-agent, ingestion | `ollama` or `openai` (LM Studio) |
+| `OPENAI_BASE_URL` | `http://host.docker.internal:1234/v1` | rag-agent, ingestion | LM Studio OpenAI-compatible API |
 | `OLLAMA_HOST` | `http://host.docker.internal:11434` | rag-agent, ingestion | Host Ollama API |
-| `OLLAMA_MODEL` | `qwen3:latest` | rag-agent | Chat / planning / answer model |
+| `OLLAMA_MODEL` | `qwen3:latest` | rag-agent | Chat model (or LM Studio model id) |
 | `EMBED_MODEL` | `nomic-embed-text:v1.5` | rag-agent, ingestion | Embedding model |
 | `QDRANT_COLLECTION` | `pk_legal` | All services | Qdrant collection name |
 | `QDRANT_URL` | `http://qdrant:6333` (in containers) | Services | Override only when running scripts on host: `http://localhost:6333` |
 
 ---
 
-## Ingestion (indexing PDFs)
+## Ingestion (indexing documents)
 
-Ingestion is a **one-shot Docker job**, not a long-running service.
+Ingestion is a **one-shot Docker job**, not a long-running service. It supports **`.pdf`, `.md`, `.json`, `.docx`, `.txt`** recursively (see `PakLAW/README.md`).
 
-### Bootstrap (recommended first run)
+### Google Drive sample (fastest test)
+
+Configure `GDRIVE_*` variables in `.env`, then:
+
+```bash
+pip install gdown
+python scripts/sync_gdrive.py --sample
+docker compose --profile ingest run --rm \
+  -v "$(pwd)/PakLAW/gdrive-sample:/corpus/PakLAW:ro" \
+  ingestion --reset-checkpoint
+```
+
+For `gdown`, the Drive folder must be shared as **Anyone with the link**.
+
+### Bootstrap (recommended first run with local PDFs)
 
 ```powershell
 docker compose --profile ingest run --rm ingestion --limit 100

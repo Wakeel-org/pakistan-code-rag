@@ -23,8 +23,16 @@ node_modules/
 # Local workspace / user data
 workspace/
 
-# Corpus — PDFs are too large for Git; see PakLAW/README.md
+# Corpus — too large for Git; see PakLAW/README.md
 PakLAW/**/*.pdf
+PakLAW/**/*.md
+PakLAW/**/*.json
+PakLAW/**/*.docx
+PakLAW/**/*.doc
+PakLAW/**/*.inp
+PakLAW/gdrive-sample/
+PakLAW/gdrive-sync/
+PakLAW/test-sample/
 PakLAW/_download_failures.log
 PakLAW/_pdffiles_index.html
 

@@ -6,7 +6,10 @@ services:
     ports:
       - "8000:8000"
     environment:
+      LLM_BACKEND: ${LLM_BACKEND:-ollama}
       OLLAMA_HOST: ${OLLAMA_HOST:-http://host.docker.internal:11434}
+      OPENAI_BASE_URL: ${OPENAI_BASE_URL:-http://host.docker.internal:1234/v1}
+      OPENAI_API_KEY: ${OPENAI_API_KEY:-lm-studio}
       OLLAMA_MODEL: ${OLLAMA_MODEL:-qwen3:latest}
       EMBED_MODEL: ${EMBED_MODEL:-nomic-embed-text:v1.5}
       QDRANT_URL: http://qdrant:6333
@@ -93,7 +96,10 @@ services:
       QDRANT_URL: http://qdrant:6333
       QDRANT_COLLECTION: ${QDRANT_COLLECTION:-pk_legal}
       CORPUS_DIR: /corpus/PakLAW
+      LLM_BACKEND: ${LLM_BACKEND:-ollama}
       OLLAMA_HOST: ${OLLAMA_HOST:-http://host.docker.internal:11434}
+      OPENAI_BASE_URL: ${OPENAI_BASE_URL:-http://host.docker.internal:1234/v1}
+      OPENAI_API_KEY: ${OPENAI_API_KEY:-lm-studio}
       EMBED_MODEL: ${EMBED_MODEL:-nomic-embed-text:v1.5}
     volumes:
       - ./PakLAW:/corpus/PakLAW:ro

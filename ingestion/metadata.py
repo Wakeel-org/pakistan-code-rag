@@ -29,12 +29,15 @@ def extract_section(text: str | None) -> str | None:
 
 
 def should_skip(path: Path) -> bool:
-    if path.stat().st_size < SKIP_MIN_BYTES:
-        return True
     name = path.name
     if any(name.startswith(p) for p in HELPER_PREFIXES):
         return True
-    return False
+    ext = path.suffix.lower()
+    if ext in {".txt", ".md", ".markdown", ".json"}:
+        return path.stat().st_size < 20
+    if ext == ".docx":
+        return path.stat().st_size < 100
+    return path.stat().st_size < SKIP_MIN_BYTES
 
 
 def entity_id_from_file(path: Path) -> str:
@@ -117,6 +120,7 @@ def build_document_metadata(path: Path, text_sample: str) -> dict:
         "authority_level": "federal",
         "title": title,
         "source_file": path.name,
+        "file_type": path.suffix.lower().lstrip("."),
         "canonical_act_ids": list(dict.fromkeys(own_canonical)),
         "cites": cites,
         "cited_by": [],

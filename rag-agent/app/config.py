@@ -2,7 +2,10 @@ from pydantic_settings import BaseSettings
 
 
 class Settings(BaseSettings):
+    llm_backend: str = "ollama"  # ollama | openai (LM Studio, vLLM, etc.)
     ollama_host: str = "http://host.docker.internal:11434"
+    openai_base_url: str = "http://host.docker.internal:1234/v1"
+    openai_api_key: str = "lm-studio"
     ollama_model: str = "qwen3:latest"
     qdrant_url: str = "http://qdrant:6333"
     qdrant_collection: str = "pk_legal"

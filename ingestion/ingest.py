@@ -14,13 +14,17 @@ import httpx
 from qdrant_client import QdrantClient
 from qdrant_client.http import models as qm
 
-from chunker import process_pdf
+from chunker import process_document
+from extractors import SUPPORTED_EXTENSIONS, is_known_skip, is_supported
 from metadata import build_document_metadata, extract_section, should_skip
 
 QDRANT_URL = os.getenv("QDRANT_URL", "http://localhost:6333")
 COLLECTION = os.getenv("QDRANT_COLLECTION", "pk_legal")
 CORPUS_DIR = Path(os.getenv("CORPUS_DIR", "/corpus"))
+LLM_BACKEND = os.getenv("LLM_BACKEND", "ollama").strip().lower()
 OLLAMA_HOST = os.getenv("OLLAMA_HOST", "http://host.docker.internal:11434").rstrip("/")
+OPENAI_BASE_URL = os.getenv("OPENAI_BASE_URL", "http://host.docker.internal:1234/v1").rstrip("/")
+OPENAI_API_KEY = os.getenv("OPENAI_API_KEY", "lm-studio")
 EMBED_MODEL = os.getenv("EMBED_MODEL", "nomic-embed-text:v1.5")
 VECTOR_SIZE = int(os.getenv("VECTOR_SIZE", "768"))
 CHECKPOINT = Path(os.getenv("CHECKPOINT_FILE", "/tmp/ingest_checkpoint.json"))
@@ -53,6 +57,16 @@ def init_collection(client: QdrantClient) -> None:
 
 def embed_texts(texts: list[str]) -> list[list[float]]:
     with httpx.Client(timeout=120.0) as http:
+        if LLM_BACKEND == "openai":
+            resp = http.post(
+                f"{OPENAI_BASE_URL}/embeddings",
+                headers={"Authorization": f"Bearer {OPENAI_API_KEY}"},
+                json={"model": EMBED_MODEL, "input": texts},
+            )
+            resp.raise_for_status()
+            rows = sorted(resp.json()["data"], key=lambda row: row["index"])
+            return [row["embedding"] for row in rows]
+
         resp = http.post(
             f"{OLLAMA_HOST}/api/embed",
             json={"model": EMBED_MODEL, "input": texts},
@@ -84,12 +98,28 @@ def save_checkpoint(done: set[str]) -> None:
     CHECKPOINT.write_text(json.dumps(sorted(done)), encoding="utf-8")
 
 
-def list_pdfs(corpus: Path, limit: int | None) -> list[Path]:
-    pdfs = sorted(corpus.glob("*.pdf"), key=lambda p: p.name.lower())
-    pdfs = [p for p in pdfs if not should_skip(p)]
+def list_documents(corpus: Path, limit: int | None) -> list[Path]:
+    docs: list[Path] = []
+    skipped_types: dict[str, int] = {}
+    for path in sorted(corpus.rglob("*"), key=lambda p: str(p).lower()):
+        if not path.is_file():
+            continue
+        if is_known_skip(path):
+            skipped_types[path.suffix.lower()] = skipped_types.get(path.suffix.lower(), 0) + 1
+            continue
+        if not is_supported(path):
+            ext = path.suffix.lower() or "(no ext)"
+            skipped_types[ext] = skipped_types.get(ext, 0) + 1
+            continue
+        if should_skip(path):
+            continue
+        docs.append(path)
+    if skipped_types:
+        summary = ", ".join(f"{ext}={count}" for ext, count in sorted(skipped_types.items()))
+        print(f"Skipping unsupported file types: {summary}")
     if limit:
-        pdfs = pdfs[:limit]
-    return pdfs
+        docs = docs[:limit]
+    return docs
 
 
 def upsert_chunks(
@@ -140,22 +170,24 @@ def main() -> int:
     init_collection(client)
 
     done = set() if args.reset_checkpoint else load_checkpoint()
-    pdfs = list_pdfs(CORPUS_DIR, args.limit)
-    print(f"Ingesting {len(pdfs)} PDFs from {CORPUS_DIR}")
+    pdfs = list_documents(CORPUS_DIR, args.limit)
+    print(f"Ingesting {len(pdfs)} documents from {CORPUS_DIR}")
+    print(f"Supported types: {', '.join(sorted(SUPPORTED_EXTENSIONS))}")
 
     ingested = skipped = failed = 0
     for path in pdfs:
-        key = path.name
+        key = str(path.relative_to(CORPUS_DIR)).replace("\\", "/")
         if key in done:
             skipped += 1
             continue
         try:
-            text, chunks = process_pdf(path)
+            text, chunks = process_document(path)
             if not text or len(text) < 50:
                 print(f"  skip (no text): {key}")
                 done.add(key)
                 continue
             meta = build_document_metadata(path, text[:8000])
+            meta["source_file"] = key
             n = upsert_chunks(client, meta, chunks)
             done.add(key)
             ingested += 1

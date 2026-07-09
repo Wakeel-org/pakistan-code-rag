@@ -8,17 +8,61 @@ import httpx
 from app.config import settings
 
 
-def _client() -> httpx.Client:
+def _backend() -> str:
+    return settings.llm_backend.strip().lower()
+
+
+def _ollama_client() -> httpx.Client:
     return httpx.Client(base_url=settings.ollama_host.rstrip("/"), timeout=600.0)
 
 
+def _openai_client() -> httpx.Client:
+    return httpx.Client(
+        base_url=settings.openai_base_url.rstrip("/"),
+        timeout=600.0,
+        headers={"Authorization": f"Bearer {settings.openai_api_key}"},
+    )
+
+
+def _client() -> httpx.Client:
+    return _openai_client() if _backend() == "openai" else _ollama_client()
+
+
 def chat_stream(prompt: str, system: str | None = None):
-    """Yield content tokens from Ollama streaming chat."""
+    """Yield content tokens from the configured chat backend."""
     messages = []
     if system:
         messages.append({"role": "system", "content": system})
     messages.append({"role": "user", "content": prompt})
-    with _client() as http:
+
+    if _backend() == "openai":
+        with _openai_client() as http:
+            with http.stream(
+                "POST",
+                "/chat/completions",
+                json={
+                    "model": settings.ollama_model,
+                    "messages": messages,
+                    "stream": True,
+                },
+            ) as resp:
+                resp.raise_for_status()
+                for line in resp.iter_lines():
+                    if not line or not line.startswith("data: "):
+                        continue
+                    payload = line[6:].strip()
+                    if payload == "[DONE]":
+                        break
+                    try:
+                        data = json.loads(payload)
+                    except json.JSONDecodeError:
+                        continue
+                    chunk = data.get("choices", [{}])[0].get("delta", {}).get("content", "")
+                    if chunk:
+                        yield chunk
+        return
+
+    with _ollama_client() as http:
         with http.stream(
             "POST",
             "/api/chat",
@@ -44,7 +88,27 @@ def chat(prompt: str, system: str | None = None) -> str:
     if system:
         messages.append({"role": "system", "content": system})
     messages.append({"role": "user", "content": prompt})
-    with _client() as http:
+
+    if _backend() == "openai":
+        with _openai_client() as http:
+            resp = http.post(
+                "/chat/completions",
+                json={
+                    "model": settings.ollama_model,
+                    "messages": messages,
+                    "stream": False,
+                },
+            )
+            resp.raise_for_status()
+            return (
+                resp.json()
+                .get("choices", [{}])[0]
+                .get("message", {})
+                .get("content", "")
+                .strip()
+            )
+
+    with _ollama_client() as http:
         resp = http.post(
             "/api/chat",
             json={"model": settings.ollama_model, "messages": messages, "stream": False},
@@ -54,7 +118,16 @@ def chat(prompt: str, system: str | None = None) -> str:
 
 
 def embed(query: str) -> list[float]:
-    with _client() as http:
+    if _backend() == "openai":
+        with _openai_client() as http:
+            resp = http.post(
+                "/embeddings",
+                json={"model": settings.embed_model, "input": query},
+            )
+            resp.raise_for_status()
+            return resp.json()["data"][0]["embedding"]
+
+    with _ollama_client() as http:
         resp = http.post(
             "/api/embed",
             json={"model": settings.embed_model, "input": [query]},

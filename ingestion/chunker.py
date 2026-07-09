@@ -3,7 +3,7 @@ from __future__ import annotations
 import re
 from pathlib import Path
 
-import fitz  # pymupdf
+from extractors import extract_text
 
 CHUNK_SIZE = 1200
 CHUNK_OVERLAP = 200
@@ -11,17 +11,6 @@ SECTION_HEADING_RE = re.compile(
     r"(?:^|\n)\s*(?:Section|SECTION|Art\.|Article)\s+(\d+[A-Za-z]?)\s*[-–.:]?\s*",
     re.MULTILINE,
 )
-
-
-def extract_text(path: Path) -> str:
-    doc = fitz.open(path)
-    parts: list[str] = []
-    try:
-        for page in doc:
-            parts.append(page.get_text("text"))
-    finally:
-        doc.close()
-    return "\n".join(parts).strip()
 
 
 def chunk_text_by_sections(text: str, max_size: int = CHUNK_SIZE, overlap: int = CHUNK_OVERLAP) -> list[str]:
@@ -62,6 +51,10 @@ def chunk_text(text: str, chunk_size: int = CHUNK_SIZE, overlap: int = CHUNK_OVE
 
 
 def process_pdf(path: Path, section_aware: bool = True) -> tuple[str, list[str]]:
+    return process_document(path, section_aware=section_aware)
+
+
+def process_document(path: Path, section_aware: bool = True) -> tuple[str, list[str]]:
     text = extract_text(path)
     if section_aware:
         chunks = chunk_text_by_sections(text)

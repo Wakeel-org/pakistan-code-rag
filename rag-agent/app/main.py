@@ -27,7 +27,9 @@ def health() -> dict:
     return {
         "status": "ok",
         "collection": settings.qdrant_collection,
+        "llm_backend": settings.llm_backend,
         "ollama": settings.ollama_host,
+        "openai_base_url": settings.openai_base_url,
         "graph_rag": settings.graph_rag_url,
         "embed_model": settings.embed_model,
     }
